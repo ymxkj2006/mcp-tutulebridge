@@ -122,3 +122,11 @@ go vet ./...
 MIT，见 [LICENSE](LICENSE)。个人项目，无 SLA。
 第三方客户端（Tailscale、ngrok、cloudflared）归各自厂商，软件只负责
 从官方渠道下载与调用，不打包分发。
+
+## 交流群
+
+微信群「mcp bridge」，扫码加入：
+
+![微信群二维码](docs/wechat-group.png)
+
+二维码 7 天有效（本图至 2026 年 12 月 23 日前有效），过期请看仓库更新。
