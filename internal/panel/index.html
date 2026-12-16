@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutulebridge</title>
+<style>
+:root{--bg:#0f172a;--panel:#1e293b;--panel2:#0b1220;--accent:#38bdf8;--text:#e2e8f0;--muted:#94a3b8;--err:#f87171;--ok:#4ade80;--warn:#facc15;--border:#334155}
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+aside{width:210px;flex:0 0 210px;background:var(--panel2);border-right:1px solid var(--border);padding:16px 10px;display:flex;flex-direction:column;gap:4px}
+aside h1{font-size:18px;margin:6px 10px 2px;text-align:center}aside .sub{color:var(--muted);font-size:11px;margin:0 10px 14px;line-height:1.5;text-align:center}aside img{display:block;margin:10px auto 4px}
+.sb-item{padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font-size:14px;border:0;background:transparent;text-align:left;width:100%}
+.sb-item:hover{background:var(--panel);color:var(--text)}.sb-item.active{background:rgba(56,189,248,.12);color:var(--accent)}
+main{flex:1;padding:22px;min-width:0}section.tab{display:none}section.tab.active{display:block}
+h2{margin:0 0 14px;font-size:18px}.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:15px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+label{color:var(--muted);font-size:13px}input,select{padding:8px 10px;color:var(--text);background:var(--panel2);border:1px solid var(--border);border-radius:8px;font-size:14px}
+input[type=text],input[type=password]{flex:1;min-width:220px}input[type=number]{width:110px}
+button{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);cursor:pointer;font-size:14px}
+button.primary{background:var(--accent);color:#082f49;border-color:var(--accent);font-weight:600}
+button.danger{color:var(--err)}button:disabled{opacity:.5;cursor:default}
+.eye-btn{padding:8px 10px;line-height:0}.eye-btn svg{width:18px;height:18px;vertical-align:middle}.eye-btn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+.dot{width:10px;height:10px;border-radius:50%;background:#64748b;display:inline-block}
+.dot.on{background:var(--ok)}.dot.off{background:var(--err)}.dot.warn{background:var(--warn)}
+.mono{font-family:Consolas,monospace;font-size:13px;word-break:break-all}.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.conn-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border,#333)}
+.conn-row:last-child{border-bottom:none}
+.conn-name{width:170px;font-weight:600}
+.conn-addr{flex:1;min-width:240px;word-break:break-all}
+#status{padding:10px 14px;border-radius:8px;margin-bottom:14px;display:none;font-size:14px}
+#status.ok{display:block;background:rgba(74,222,128,.12);color:var(--ok)}
+#status.err{display:block;background:rgba(248,113,113,.12);color:var(--err)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+a{color:var(--accent)}.badge{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--border);color:var(--muted)}
+.badge.on{color:var(--ok);border-color:var(--ok)}
+</style>
+</head>
+<body>
+<aside>
+  <h1>Tutulebridge</h1>
+  <img src="data:image/png;base64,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" width="48" height="48" alt="Tutulebridge logo">
+  <p class="sub">Local MCP bridge.<br>No public tunnel by default.<br>Tailscale only.</p>
+  <button class="sb-item active" data-tab="overview">总览</button>
+  <button class="sb-item" data-tab="tailscale">Tailscale 模式</button>
+  <button class="sb-item" data-tab="ngrok">ngrok 模式</button>
+  <button class="sb-item" data-tab="cloudflare">Cloudflare 模式</button>
+  <button class="sb-item" data-tab="security">安全档位</button>
+  <button class="sb-item" data-tab="snapshots">快照与审计</button>
+  <button class="sb-item" data-tab="settings">设置</button>
+</aside>
+<main>
+  <div id="status"></div>
+
+  <section class="tab active" id="tab-overview">
+    <h2>总览</h2>
+    <div class="card"><h3>桥状态</h3>
+      <div class="row"><span class="dot" id="ov-dot"></span><span id="ov-running">-</span>
+      <span class="badge" id="ov-profile">-</span><span class="badge" id="ov-paused" style="display:none">已暂停写入</span></div>
+      <div class="row"><label>项目根目录</label><span class="mono" id="ov-root">-</span></div>
+      <div class="row"><label>本机通道</label><span class="mono" id="ov-loop">-</span>
+        <button onclick="copyText(state.loopbackAddr?('http://'+state.loopbackAddr+'/mcp'):'')">复制地址</button></div>
+      <div class="row"><label>Tailnet 通道</label><span class="mono" id="ov-tail">-</span>
+        <button onclick="copyText(state.tailnetAddr?('http://'+state.tailnetAddr+'/mcp'):'')">复制地址</button></div>
+      <div class="row"><label>Bearer token</label><span class="mono" id="ov-token">-</span>
+        <button onclick="copyToken()">复制 token</button></div>
+      <p class="muted" id="ov-error"></p>
+    </div>
+    <div class="card"><h3>项目根目录</h3>
+      <div class="row"><input type="text" id="root-input" placeholder="例如 M:\code_project\text">
+      <button class="primary" onclick="setRoot()">设置并重启桥</button></div>
+      <p class="muted">未设置根目录时桥不启动。工具只能访问根目录内文件。</p>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-tailscale">
+    <h2>Tailscale 模式</h2>
+    <div class="card"><h3>Tailnet 通道（scheme-B）</h3>
+      <div class="row"><span class="dot" id="ts-dot"></span><span id="ts-state">-</span></div>
+      <div class="row"><label>本机 Tailscale IP</label><span class="mono" id="ts-ip">-</span></div>
+      <div class="row"><label>监听地址</label><span class="mono" id="ts-addr">-</span>
+        <button onclick="copyText(state.tailnetAddr?('http://'+state.tailnetAddr+'/mcp'):'')">复制 MCP 地址</button></div>
+      <div class="row"><button class="primary" onclick="setTailnet(true)">开启 tailnet 通道</button>
+        <button onclick="setTailnet(false)">关闭</button></div>
+      <p class="muted">只监听 Tailscale 网卡地址，只接受 100.64.0.0/10 来源，无 token、无公网入口。默认关。</p>
+    </div>
+    <div class="card"><h3>公网隧道（Tailscale Funnel）</h3>
+      <div class="row"><span class="dot" id="tun-funnel-dot"></span><span id="tun-funnel-state">-</span>
+      <button class="primary" onclick="setTunnel('tailscale-funnel',true)">开启 Funnel</button>
+      <button onclick="setTunnel('tailscale-funnel',false)">关闭</button></div>
+      <div class="row"><label>公网地址</label><span class="mono" id="tun-funnel-url">-</span>
+      <button onclick="copyMCP(tunnelURL('tailscale-funnel'),this)">复制 MCP 地址</button></div>
+      <p class="muted">固定 ts.net 地址，不要域名；需 tailnet 已开启 Funnel。公网请求强制 Bearer token，档位钳制 standard 以下。</p>
+      <p class="muted">若报 Funnel 未启用：到 <a href="https://login.tailscale.com/admin/acls" target="_blank" rel="noopener">Tailscale 管理后台 ACL</a> 加 nodeAttrs：<code>{"target":["autogroup:member"],"attr":["funnel"]}</code>，保存后再开启。启动失败时此处会显示 tailscale 的原始报错。</p>
+    </div>
+    <div class="card"><h3>Tailscale 客户端</h3><div id="tool-tailscale"></div>
+      <div class="row"><a href="https://tailscale.com" target="_blank" rel="noopener"><button>Tailscale 官网</button></a><a href="https://tailscale.com/download" target="_blank" rel="noopener"><button>Tailscale 官网下载</button></a><span class="muted">tailscale.com/download</span></div></div>
+  </section>
+
+  <section class="tab" id="tab-ngrok">
+    <h2>ngrok 模式</h2>
+    <div class="card"><h3>公网隧道（ngrok）</h3>
+      <div class="row"><span class="dot" id="tun-ngrok-dot"></span><span id="tun-ngrok-state">-</span>
+      <button class="primary" onclick="setTunnel('ngrok',true)">开启 ngrok</button>
+      <button onclick="setTunnel('ngrok',false)">关闭</button></div>
+      <div class="row"><label>预留域名</label><input type="text" id="ngrok-domain" placeholder="your-name.ngrok-free.dev"></div>
+      <div class="row"><label>Authtoken</label><input type="password" id="ngrok-token" placeholder="留空表示不修改" autocomplete="off"><button type="button" class="eye-btn" id="ngrok-token-eye" aria-pressed="false" title="&#26174;&#31034;/&#38544;&#34255; Authtoken" aria-label="&#26174;&#31034;/&#38544;&#34255; Authtoken" onclick="toggleTokenVisibility('ngrok','ngrok-token',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <span class="muted" id="ngrok-token-state"></span><button onclick="saveTunnelConfig()">保存</button></div>
+      <div class="row"><label>公网地址</label><span class="mono" id="tun-ngrok-url">-</span>
+      <button onclick="copyMCP(tunnelURL('ngrok'),this)">复制 MCP 地址</button></div>
+      <p class="muted">需要 ngrok 账号与预留域名。Authtoken 二选一：在上方填写保存（DPAPI 密封、默认不回显，点眼睛只在本机显示，启动时经环境变量传给 ngrok，不落明文文件）；或留空不用，改用 ngrok 本机已有配置（先在终端跑 ngrok config add-authtoken 配好）。未填写且本机也没配置时，ngrok 启动会失败并在此显示报错。启动前校验 ngrok.exe 签名。强制 Bearer token，档位钳制 standard 以下。</p>
+    </div>
+    <div class="card"><h3>ngrok 客户端</h3><div id="tool-ngrok"></div>
+      <div class="row"><button class="primary" id="dl-ngrok-btn" onclick="downloadTool('ngrok')">一键下载 ngrok (官方渠道)</button><a href="https://ngrok.com" target="_blank" rel="noopener"><button>ngrok 官网</button></a><a href="https://ngrok.com/download" target="_blank" rel="noopener"><button>ngrok 官网下载</button></a></div>
+      <div id="dl-ngrok"></div>
+      <p class="muted">从 ngrok 官方 CDN 下载 zip 并解压到数据目录 tools 文件夹, 校验 Authenticode 签名 Valid 后自动设为 ngrok 路径; 签名无效拒绝使用。不内嵌不分发。</p>
+      <div class="row"><label>签名校验</label><span class="mono" id="ngrok-sig">-</span></div>
+      <div class="row"><button onclick="pickNgrok()">选择 ngrok.exe 文件</button>
+      <input id="ngrok-path" placeholder="或粘贴 ngrok.exe 完整路径（留空自动识别）" style="flex:1">
+      <button onclick="setNgrokPath()">保存路径</button></div>
+      <p class="muted">文件选择仅桌面窗口可用；浏览器面板请粘贴路径保存。签名不是 Valid 时拒绝启动 ngrok。</p></div>
+  </section>
+
+  <section class="tab" id="tab-cloudflare">
+    <h2>Cloudflare 模式</h2>
+    <div class="card"><h3>Quick Tunnel（不要域名）</h3>
+      <div class="row"><span class="dot" id="tun-quick-dot"></span><span id="tun-quick-state">-</span>
+      <button class="primary" onclick="setTunnel('cloudflare-quick',true)">开启 Quick</button>
+      <button onclick="setTunnel('cloudflare-quick',false)">关闭</button></div>
+      <div class="row"><label>公网地址</label><span class="mono" id="tun-quick-url">-</span>
+      <button onclick="copyMCP(tunnelURL('cloudflare-quick'),this)">复制 MCP 地址</button></div>
+      <p class="muted">随机 trycloudflare.com 地址，重启会变。强制 Bearer token，档位钳制 standard 以下。</p>
+    </div>
+    <div class="card"><h3>Named Tunnel（自备域名）</h3>
+      <div class="row"><span class="dot" id="tun-named-dot"></span><span id="tun-named-state">-</span>
+      <button class="primary" onclick="setTunnel('cloudflare-named',true)">开启 Named</button>
+      <button onclick="setTunnel('cloudflare-named',false)">关闭</button></div>
+      <div class="row"><label>域名</label><input type="text" id="named-domain" placeholder="mcp.example.com"></div>
+      <div class="row"><label>Tunnel Token</label><input type="password" id="named-token" autocomplete="off" placeholder="留空表示不修改"><button type="button" class="eye-btn" id="named-token-eye" aria-pressed="false" title="&#26174;&#31034;/&#38544;&#34255; Tunnel Token" aria-label="&#26174;&#31034;/&#38544;&#34255; Tunnel Token" onclick="toggleTokenVisibility('cloudflare-named','named-token',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <span class="muted" id="named-token-state"></span><button onclick="saveTunnelConfig()">保存</button></div>
+      <div class="row"><label>公网地址</label><span class="mono" id="tun-named-url">-</span>
+      <button onclick="copyMCP(tunnelURL('cloudflare-named'),this)">复制 MCP 地址</button></div>
+      <p class="muted">域名须托管 Cloudflare，Tunnel 的 Published application 指向本机通道；Token 密封保存、默认不回显，点眼睛只在本机显示。</p>
+    </div>
+    <div class="card"><h3>cloudflared 客户端</h3><div id="tool-cloudflared"></div>
+<div class="row"><button class="primary" id="dl-cloudflared-btn" onclick="downloadTool('cloudflared')">一键下载 cloudflared (官方最新版)</button><a href="https://www.cloudflare.com" target="_blank" rel="noopener"><button>Cloudflare 官网</button></a><a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/" target="_blank" rel="noopener"><button>cloudflared 官方下载</button></a></div>
+<div id="dl-cloudflared"></div>
+<p class="muted">从 Cloudflare 官方 GitHub releases 最新版下载到数据目录 tools 文件夹, 校验大小并运行 --version 后自动设为 cloudflared 路径。不内嵌进 exe。</p>
+<p class="muted">下载的 cloudflared-windows-amd64.exe 双击是黑窗口属正常，它是命令行程序，由本软件在后台调用。放同目录/Downloads 会自动识别，也可手动选择：</p>
+<div class="row"><button onclick="pickCloudflared()">选择 cloudflared 文件</button>
+<input id="cloudflared-path" placeholder="或粘贴 cloudflared-windows-amd64.exe 完整路径" style="flex:1">
+<button onclick="setCloudflaredPath()">保存路径</button></div></div>
+  </section>
+
+  <section class="tab" id="tab-security">
+    <h2>安全档位</h2>
+    <div class="card"><h3>当前档位</h3>
+      <div class="row"><select id="profile-select">
+        <option value="readonly">readonly 只读</option>
+        <option value="standard">standard 标准</option>
+        <option value="power">power 全量</option></select>
+      <button class="primary" onclick="setProfile()">应用档位</button></div>
+      <p class="muted">readonly：只读工具。standard：加写文件与白名单命令。power：全量 shell 与后台任务（需二次确认）。</p>
+    </div>
+    <div class="card"><h3>公网隧道档位</h3>
+      <div class="row"><span class="dot" id="pubpower-dot"></span><span id="pubpower-state">-</span>
+      <button class="danger" onclick="setPublicPower(true)">解锁公网 power</button>
+      <button onclick="setPublicPower(false)">恢复钳制</button></div>
+      <p class="muted">默认公网隧道钳制 standard 以下；解锁后公网请求可用 power 全量 shell，风险自负。</p>
+    </div>
+    <div class="card"><h3>紧急暂停</h3>
+      <div class="row"><span class="dot" id="pause-dot"></span><span id="pause-state">-</span>
+      <button class="danger" onclick="setPaused(true)">暂停写入</button>
+      <button onclick="setPaused(false)">恢复写入</button></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-snapshots">
+    <h2>快照与审计</h2>
+    <div class="card"><h3>文件快照（改前自动保存，可回滚）</h3>
+      <div class="row"><button onclick="loadCheckpoints()">刷新</button></div>
+      <div id="checkpoints" class="muted">-</div>
+    </div>
+    <div class="card"><h3>最近调用审计</h3>
+      <div class="row"><button onclick="loadAudit()">刷新</button></div>
+      <div id="audit" class="muted">-</div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-settings">
+    <h2>设置</h2>
+    <div class="card"><h3>端口</h3>
+      <div class="row"><label>本机通道端口</label><input type="number" id="port-input" min="1024" max="65535">
+      <label>Tailnet 端口</label><input type="number" id="tailport-input" min="1024" max="65535">
+      <button class="primary" onclick="setPorts()">保存并重启桥</button></div>
+      <p class="muted">默认 49271 / 49272，面板 49273（避开其他桥的 48271/48272）。面板端口在 settings.json 里改，重启程序生效。</p>
+    </div>
+    <div class="card"><h3>外部工具</h3><div id="tools-all"></div>
+      <p class="muted">Tutulebridge 不内嵌这些二进制；未安装时点下载按钮去官方页面。</p>
+    </div>
+  </section>
+</main>
+<script>
+const TABS=["overview","tailscale","ngrok","cloudflare","security","snapshots","settings"];
+let state={};
+function showTab(id){
+  if(!TABS.includes(id))return;
+  document.querySelectorAll(".sb-item").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
+  TABS.forEach(t=>document.getElementById("tab-"+t).classList.toggle("active",t===id));
+  if(id==="snapshots"){loadCheckpoints();loadAudit();}
+}
+document.querySelectorAll(".sb-item").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function msg(text,ok){const s=document.getElementById("status");s.textContent=text;s.className=ok?"ok":"err";}
+async function api(path,body){
+  const r=await fetch(path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json"},
+    body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||("HTTP "+r.status));
+  return d;
+}
+function flashBtn(b){if(!b)return;const o=b.textContent;b.textContent="\u2713 \u5df2\u590d\u5236";setTimeout(()=>b.textContent=o,1500);}
+function copyText(t,btn){if(!t){msg("地址为空，通道未启动",false);return;}
+  navigator.clipboard.writeText(t).then(()=>{flashBtn(btn);msg("已复制 "+t,true);});}
+async function copyToken(btn){try{const d=await api("/api/token");await navigator.clipboard.writeText(d.token);flashBtn(btn);msg("token 已复制",true);}catch(e){msg(e.message,false);}}
+async function copyMCP(url,btn){if(!url){msg("地址为空，通道未启动",false);return;}try{const d=await api("/api/token");await navigator.clipboard.writeText(url+"\nAuthorization: Bearer "+d.token);flashBtn(btn);msg("已复制地址+token",true);}catch(e){msg(e.message,false);}}
+const EYE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+// Eye button: empty input fetches the saved token from the local
+// panel session / Wails binding and shows it; hiding again clears
+// a revealed-but-unedited value back to the empty placeholder.
+// A user-typed value is only toggled locally, never overwritten.
+async function toggleTokenVisibility(kind,inputId,btn){
+  const input=document.getElementById(inputId);
+  if(input.type==="text"){hideTokenInput(input,btn);return;}
+  if(!input.value){
+    try{const d=await api("/api/reveal-tunnel-token",{kind});
+      input.value=d.token||"";input.dataset.fromReveal="1";}
+    catch(e){msg(e.message,false);return;}
+    if(!input.value){msg("\u672a\u4fdd\u5b58 token",false);return;}
+  }
+  input.type="text";btn.innerHTML=EYE_OFF_SVG;
+  btn.setAttribute("aria-pressed","true");input.focus();
+}
+function hideTokenInput(input,btn){
+  if(input.dataset.fromReveal==="1"){input.value="";delete input.dataset.fromReveal;}
+  input.type="password";
+  if(btn){btn.innerHTML=EYE_SVG;btn.setAttribute("aria-pressed","false");}
+}
+["ngrok-token","named-token"].forEach(id=>{
+  document.getElementById(id).addEventListener("input",e=>{delete e.target.dataset.fromReveal;});});
+function toolHTML(t){
+  if(!t)return '<p class="muted">检测中...</p>';
+  if(t.installed)return '<div class="row"><span class="dot on"></span><span>已安装</span>'+
+    '<span class="mono">'+esc(t.version||"")+'</span></div><div class="row"><label>路径</label><span class="mono">'+esc(t.path)+'</span></div>';
+  return '<div class="row"><span class="dot off"></span><span>未安装</span>'+
+    '<a href="'+esc(t.downloadUrl)+'" target="_blank" rel="noopener"><button class="primary">官方下载</button></a></div>';
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+  const s=state;
+  document.getElementById("ov-dot").className="dot "+(s.running?"on":"off");
+  document.getElementById("ov-running").textContent=s.running?"运行中":"未运行";
+  document.getElementById("ov-profile").textContent=s.profile||"-";
+  document.getElementById("ov-paused").style.display=s.paused?"":"none";
+  document.getElementById("ov-root").textContent=s.root||"(未设置)";
+  document.getElementById("ov-loop").textContent=s.loopbackAddr?("http://"+s.loopbackAddr+"/mcp"):"未监听";
+  document.getElementById("ov-tail").textContent=s.tailnetAddr?("http://"+s.tailnetAddr+"/mcp"):(s.tailnetEnabled?"已开启但未监听":"已关闭");
+  document.getElementById("ov-token").textContent=s.tokenTail?("..."+s.tokenTail):"-";
+  document.getElementById("ov-error").textContent=s.error||"";
+  document.getElementById("root-input").value=s.root||"";
+  document.getElementById("ts-dot").className="dot "+(s.tailnetAddr?"on":(s.tailnetEnabled?"warn":"off"));
+  document.getElementById("ts-state").textContent=s.tailnetAddr?"监听中":(s.tailnetEnabled?"已开启但未监听，看总览错误":"已关闭");
+  document.getElementById("ts-ip").textContent=s.tailnetIP||"(未检测到，Tailscale 没运行或未登录)";
+  document.getElementById("ts-addr").textContent=s.tailnetAddr?("http://"+s.tailnetAddr+"/mcp"):"-";
+  document.getElementById("profile-select").value=s.profile||"standard";
+  document.getElementById("pause-dot").className="dot "+(s.paused?"warn":"on");
+  document.getElementById("pause-state").textContent=s.paused?"写入已暂停":"写入正常";
+  document.getElementById("port-input").value=s.port||49271;
+  document.getElementById("tailport-input").value=s.tailnetPort||49272;
+  
+  renderTunnel("quick","cloudflare-quick");renderTunnel("funnel","tailscale-funnel");
+  renderTunnel("named","cloudflare-named");renderTunnel("ngrok","ngrok");
+  if(document.activeElement.id!=="named-domain")document.getElementById("named-domain").value=s.namedDomain||"";
+  if(document.activeElement.id!=="ngrok-domain")document.getElementById("ngrok-domain").value=s.ngrokDomain||"";
+  document.getElementById("named-token-state").textContent=s.hasNamedToken?"已保存 token":"未保存 token";
+  document.getElementById("ngrok-token-state").textContent=s.hasNgrokToken?("已设置（尾号 "+(s.ngrokTokenTail||"****")+"）"):"未设置：请填写保存，或确保 ngrok 本机已配置";
+  document.getElementById("ngrok-sig").textContent=s.ngrokSigStatus||"-";
+  if(document.activeElement.id!=="ngrok-path")document.getElementById("ngrok-path").value=s.ngrokPath||"";
+  if(document.activeElement.id!=="cloudflared-path")document.getElementById("cloudflared-path").value=s.cloudflaredPath||"";
+  renderDownloads(s);
+  document.getElementById("pubpower-dot").className="dot "+(s.publicPowerUnlock?"warn":"on");
+  document.getElementById("pubpower-state").textContent=s.publicPowerUnlock?"公网 power 已解锁":"公网钳制 standard 以下";
+  const tools={};(s.tools||[]).forEach(t=>tools[t.name]=t);
+  ["tailscale","ngrok","cloudflared"].forEach(n=>{
+    document.getElementById("tool-"+n).innerHTML=toolHTML(tools[n]);});
+  document.getElementById("tools-all").innerHTML=(s.tools||[]).map(t=>
+    '<div class="row"><label style="width:110px">'+esc(t.name)+'</label>'+toolHTML(t)+'</div>').join("");
+}
+
+function connRow(name,on,addr,needToken,note){
+  const tail=state.tokenTail?("..."+state.tokenTail):"-";
+  const prof=esc(state.profile||"-");
+  let h='<div class="conn-row"><span class="dot '+(on?"on":"off")+'"></span>'
+    +'<span class="conn-name">'+esc(name)+'</span>'
+    +'<span class="mono conn-addr">'+esc(addr||"\u672a\u542f\u52a8")+'</span>'
+    +'<button onclick="copyText(\''+esc(addr||"")+'\',this)">\u590d\u5236\u5730\u5740</button>';
+  if(needToken){
+    h+='<span class="mono">token '+esc(tail)+'</span>'
+      +'<button class="primary" onclick="copyToken(this)">\u590d\u5236 token</button>';
+  }else{
+    h+='<span class="badge">\u514d token</span>';
+  }
+  h+='<span class="badge">'+prof+'</span>';
+  if(note)h+='<span class="muted">'+esc(note)+'</span>';
+  return h+'</div>';
+}
+function renderConnect(){
+  const el=document.getElementById("connect-rows");if(!el)return;
+  const loop=state.loopbackAddr?("http://"+state.loopbackAddr+"/mcp"):"";
+  const tail=state.tailnetAddr?("http://"+state.tailnetAddr+"/mcp"):"";
+  el.innerHTML=
+    connRow("\u672c\u673a Loopback",!!loop,loop,true,"")
+    +connRow("Tailnet (Tailscale)",!!tail,tail,false,"\u53ea\u5141\u8bb8 100.64.0.0/10 \u6765\u6e90")
+    +connRow("Tailscale Funnel",!!tunnelURL("tailscale-funnel"),tunnelURL("tailscale-funnel"),true,"\u516c\u7f51\u94b3\u5236 standard \u4ee5\u4e0b")
+    +connRow("ngrok",!!tunnelURL("ngrok"),tunnelURL("ngrok"),true,"\u516c\u7f51\u94b3\u5236 standard \u4ee5\u4e0b")
+    +connRow("Cloudflare Quick",!!tunnelURL("cloudflare-quick"),tunnelURL("cloudflare-quick"),true,"\u5730\u5740\u91cd\u542f\u4f1a\u53d8")
+    +connRow("Cloudflare Named",!!tunnelURL("cloudflare-named"),tunnelURL("cloudflare-named"),true,"\u516c\u7f51\u94b3\u5236 standard \u4ee5\u4e0b");
+}
+function tunnelOf(mode){return (state.tunnels||[]).find(t=>t.mode===mode)||{};}
+function tunnelURL(mode){const t=tunnelOf(mode);return t.url?(t.url+"/mcp"):"";}
+function renderTunnel(id,mode){const t=tunnelOf(mode);
+  document.getElementById("tun-"+id+"-dot").className="dot "+(t.running?"on":(t.error?"warn":"off"));
+  document.getElementById("tun-"+id+"-state").textContent=t.running?"运行中":(t.error||"已关闭");
+  document.getElementById("tun-"+id+"-url").textContent=t.url?(t.url+"/mcp"):"-";}
+function setTunnel(mode,start){act(()=>api("/api/tunnel",{mode,start}),
+  start?"隧道已开启":"隧道已关闭");}
+function saveTunnelConfig(){
+  const body={namedDomain:document.getElementById("named-domain").value.trim(),
+    namedToken:document.getElementById("named-token").value.trim(),
+    ngrokDomain:document.getElementById("ngrok-domain").value.trim(),
+    ngrokToken:document.getElementById("ngrok-token").value.trim(),
+    publicPower:!!state.publicPowerUnlock,confirm:false};
+  act(async()=>{const r=await api("/api/tunnel-config",body);
+    document.getElementById("named-token").value="";
+    document.getElementById("ngrok-token").value="";
+    hideTokenInput(document.getElementById("named-token"),document.getElementById("named-token-eye"));
+    hideTokenInput(document.getElementById("ngrok-token"),document.getElementById("ngrok-token-eye"));
+    return r;},"隧道配置已保存");}
+function setPublicPower(on){
+  let confirm=false;
+  if(on){confirm=window.confirm("解锁后公网隧道请求可用 power 全量 shell，确认？");if(!confirm)return;}
+  act(()=>api("/api/tunnel-config",{namedDomain:state.namedDomain||"",namedToken:"",
+    ngrokDomain:state.ngrokDomain||"",ngrokToken:"",publicPower:on,confirm}),
+    on?"公网 power 已解锁":"已恢复公网钳制");}
+async function refresh(){try{state=await api("/api/state");render();}catch(e){msg(e.message,false);}}
+async function act(fn,okText){try{state=await fn();render();msg(okText,true);}catch(e){msg(e.message,false);refresh();}}
+function setRoot(){act(()=>api("/api/root",{root:document.getElementById("root-input").value.trim()}),"根目录已设置，桥已重启");}
+function setTailnet(on){act(()=>api("/api/tailnet",{enabled:on}),on?"tailnet 通道已开启":"tailnet 通道已关闭");}
+function setPaused(p){act(()=>api("/api/pause",{paused:p}),p?"写入已暂停":"写入已恢复");}
+function setProfile(){
+  const p=document.getElementById("profile-select").value;
+  let confirm=false;
+  if(p==="power"){confirm=window.confirm("power 档位开放全量 shell 与后台任务，确认切换？");if(!confirm)return;}
+  act(()=>api("/api/profile",{profile:p,confirm}),"档位已切换为 "+p);
+}
+function setPorts(){
+  const port=parseInt(document.getElementById("port-input").value,10);
+  const tailnetPort=parseInt(document.getElementById("tailport-input").value,10);
+  act(()=>api("/api/ports",{port,tailnetPort}),"端口已保存，桥已重启");
+}
+async function loadCheckpoints(){
+  try{const list=await api("/api/checkpoints");
+    document.getElementById("checkpoints").innerHTML=list.length?
+      "<table><tr><th>时间</th><th>文件</th><th></th></tr>"+list.map(c=>
+      "<tr><td>"+esc(c.created||"")+"</td><td class='mono'>"+esc(c.path||"")+
+      "</td><td><button onclick=\"rollback('"+esc(c.id||"")+"')\">回滚</button></td></tr>").join("")+"</table>"
+      :"暂无快照";
+  }catch(e){msg(e.message,false);}
+}
+async function rollback(id){
+  if(!window.confirm("回滚到这份快照？当前文件会被覆盖（回滚前也会先快照）。"))return;
+  try{await api("/api/rollback",{id});msg("已回滚",true);loadCheckpoints();}catch(e){msg(e.message,false);}
+}
+async function loadAudit(){
+  try{const list=await api("/api/audit");
+    document.getElementById("audit").innerHTML=list.length?
+      "<table><tr><th>时间</th><th>来源</th><th>档位</th><th>工具</th><th>结果</th></tr>"+list.slice(0,50).map(a=>
+      "<tr><td>"+esc(a.time)+"</td><td class='mono'>"+esc(a.source)+"</td><td>"+esc(a.profile||"")+
+      "</td><td>"+esc(a.tool)+"</td><td>"+(a.ok?"OK":esc(a.error||"失败"))+"</td></tr>").join("")+"</table>"
+      :"暂无记录";
+  }catch(e){msg(e.message,false);}
+}
+refresh();setInterval(refresh,5000);
+
+let dlTimer=null;
+function fmtMB(n){return n?((n/1048576).toFixed(1)+" MB"):"0 MB";}
+function renderDownloads(s){
+  let anyRunning=false;
+  ["cloudflared","ngrok"].forEach(tool=>{
+    const el=document.getElementById("dl-"+tool);if(!el)return;
+    const d=(s.downloads||[]).find(x=>x.tool===tool);
+    const btn=document.getElementById("dl-"+tool+"-btn");
+    if(btn)btn.disabled=!!(d&&d.running);
+    if(!d){el.innerHTML="";return;}
+    if(d.running){anyRunning=true;
+      el.innerHTML='<div class="row"><span class="dot warn"></span><span>'+esc(d.phase||"downloading")+"</span>"+
+        '<span class="mono">'+(d.percent||0)+"% ("+fmtMB(d.downloaded)+(d.total?(" / "+fmtMB(d.total)):"")+")</span></div>"+
+        '<div style="height:8px;background:#8883;border-radius:4px;overflow:hidden"><div style="height:100%;width:'+(d.percent||0)+'%;background:#2f9e44"></div></div>';
+    }else if(d.error){
+      el.innerHTML='<div class="row"><span class="dot off"></span><span class="err">下载失败: '+esc(d.error)+"</span></div>";
+    }else if(d.done){
+      el.innerHTML='<div class="row"><span class="dot on"></span><span class="ok">'+esc(d.message||"下载完成")+"</span></div>";
+    }else{el.innerHTML="";}
+  });
+  if(anyRunning&&!dlTimer){dlTimer=setTimeout(()=>{dlTimer=null;refresh();},1000);}
+}
+async function downloadTool(tool){
+  try{state=await api("/api/download-tool",{tool});render();
+    msg(tool+" 下载已开始, 进度见下方",true);}
+  catch(e){msg(e.message,false);refresh();}
+}
+async function pickCloudflared(){try{state=await api("/api/pick-cloudflared",{});render();}catch(e){msg("文件选择仅桌面窗口可用，请粘贴路径保存",false);}}
+async function setCloudflaredPath(){try{state=await api("/api/cloudflared-path",{path:document.getElementById("cloudflared-path").value});render();msg("cloudflared 路径已保存",true);}catch(e){msg(e.message,false);}}
+async function pickNgrok(){try{state=await api("/api/pick-ngrok",{});render();}catch(e){msg("文件选择仅桌面窗口可用，请粘贴 ngrok.exe 路径保存",false);}}
+async function setNgrokPath(){try{state=await api("/api/ngrok-path",{path:document.getElementById("ngrok-path").value});render();msg("ngrok 路径已保存",true);}catch(e){msg(e.message,false);}}
+</script>
+</body>
+</html>

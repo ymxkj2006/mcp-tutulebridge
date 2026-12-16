@@ -1,0 +1,21 @@
+# build outputs and downloaded tunnel clients
+/dist/
+*.exe
+*.dll
+*.syso
+cloudflared*
+ngrok*
+# backups and scratch
+*.bak
+*.bak-*
+*.pushtmp
+empty.txt
+# local state: config, tokens, checkpoints, pid
+settings.json
+token.txt
+*.pid
+.tutulebridge-checkpoints/
+.tailbridge-checkpoints/
+# generated frontend is embedded by the GUI build; keep it
+!cmd/tutulebridge/frontend/dist/
+!cmd/tutulebridge/frontend/dist/index.html
