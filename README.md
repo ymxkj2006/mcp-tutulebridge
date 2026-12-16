@@ -11,6 +11,53 @@
 > Three security profiles (readonly / standard / power), checkpoint
 > snapshots before writes, audit log, rate limiting. MIT licensed.
 
+## 这个桥能做什么
+
+云端 AI（Muse、ChatGPT 等支持 MCP 的客户端）本身摸不到你的电脑。
+Tutulebridge 在本机开一个受控入口，让 AI 能在你划定的项目目录里
+**读代码、改文件、跑命令、做构建**，像一个坐在你电脑前的助手，
+但每一步都在档位、快照和审计的约束之下。
+
+### 功能（13 个工具）
+
+| 类别 | 工具 | 说明 |
+| --- | --- | --- |
+| 看 | `list_directory` / `read_file` / `read_chunk` / `file_info` | 列目录、读文件、分块读大文件、看文件信息 |
+| 找 | `search_files` / `list_processes` | 按内容/文件名搜索、看本机进程 |
+| 写 | `write_file` / `write_chunk` | 写文件、分块写大文件（写前自动快照） |
+| 跑 | `run_command` | 跑命令（`standard` 档只允许白名单程序） |
+| 后台任务 | `run_job` / `job_output` / `job_wait` / `job_kill` | 长任务后台跑、看输出、等完成、终止（`power` 档） |
+
+配套能力：三档安全（`readonly` / `standard` / `power`，公网隧道
+强制钳制在 `standard` 以下）、写前快照一键回滚（保留最近 50 份）、
+工具调用审计日志、按来源限流、敏感文件拦截、输出自动脱敏、
+隧道客户端一键官方下载（cloudflared / ngrok，含签名校验）、
+本地管理面板（只绑 127.0.0.1）。
+
+### 五种连接模式各自适合什么场景
+
+| 模式 | 场景 |
+| --- | --- |
+| Tailnet 直连 | 自己的设备之间用，最安全：同一 tailnet 内直连，不要 token、无公网入口 |
+| Tailscale Funnel | 要让云端 AI 连进来、又想要固定地址：装 Tailscale 登录即可，不要域名 |
+| Cloudflare Quick | 临时用一次、零门槛：只要 cloudflared，不要账号不要域名，重启换地址 |
+| Cloudflare Named | 长期正式用、自有域名：固定地址走自己的域名 |
+| ngrok | 已有 ngrok 账号和预留域名：固定域名开箱即用 |
+
+另有本机 Loopback 给本机 MCP 客户端直连。
+
+### 典型使用场景
+
+- **远程改代码、跑构建**：人在外面，云端 AI 通过桥读本机仓库、
+  改代码、跑测试和构建，改坏了快照一键回滚。
+- **真机调试**：AI 在你的真实机器上复现问题、看日志、验修复，
+  而不是在云端沙箱里猜。
+- **多台机器维护**：每台机器装一个桥，AI 分别连入排查配置、
+  代理、服务状态；落点先验机器身份再动手。
+- **AI 助手操作本机**：整理文件、批量处理资料、生成文档后
+  直接写到本机指定目录。
+- **只读巡检**：`readonly` 档让 AI 只看不动，适合先诊断再决定。
+
 ## 四种接入模式
 
 | 模式 | 地址 | 需要什么 | 公网可达 | Token |
